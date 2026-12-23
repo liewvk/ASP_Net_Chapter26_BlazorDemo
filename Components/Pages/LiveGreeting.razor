@@ -1,0 +1,15 @@
+﻿@page "/live-greeting"
+@rendermode InteractiveServer
+
+<PageTitle>Live Greeting</PageTitle>
+<h1>Live Greeting</h1>
+<label for="name">Your name</label>
+<input id="name" class="form-control"
+       @bind="name" @bind:event="oninput" />
+
+<WelcomeCard Name="@name" />
+
+@code {
+    private string name = "";
+}
+

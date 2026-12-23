@@ -1,0 +1,106 @@
+﻿@page "/task-manager"
+@rendermode InteractiveServer
+@using BlazorDemo.Models
+
+<PageTitle>Task Manager</PageTitle>
+<h1>Task Manager</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <label for="task-title">New task</label>
+        <input id="task-title" class="form-control"
+               maxlength="100"
+               @bind="newTitle"
+               @bind:event="oninput" />
+        <button class="btn btn-primary mt-2"
+                @onclick="AddTask">
+            Add task
+        </button>
+        @if (error.Length > 0)
+        {
+            <p class="text-danger mt-2" role="alert">
+                @error
+            </p>
+        }
+    </div>
+</div>
+
+<p>Total: @tasks.Count | Completed: @CompletedCount</p>
+<p>Remaining: @(tasks.Count - CompletedCount)</p>
+
+<label for="filter">Show tasks</label>
+<select id="filter" class="form-select mb-3"
+        @bind="filter">
+    <option value="all">All</option>
+    <option value="active">Active</option>
+    <option value="completed">Completed</option>
+</select>
+
+@if (!VisibleTasks.Any())
+{
+    <p>No matching tasks.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var task in VisibleTasks)
+        {
+            <li @key="task.Id" class="list-group-item">
+                <div class="d-flex align-items-center
+                    gap-2 flex-wrap">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           aria-label="Mark task complete"
+                           @bind="task.IsComplete" />
+                    <span class="flex-grow-1
+                        @(task.IsComplete ?
+  "text-decoration-line-through" : "")">
+                        @task.Title
+                    </span>
+                    <button class="btn btn-outline-danger
+                        btn-sm"
+                            @onclick="() => RemoveTask(task.Id)">
+                        Remove
+                    </button>
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private readonly List<TaskItem> tasks = new();
+    private string newTitle = "";
+    private string filter = "all";
+    private string error = "";
+
+    private int CompletedCount =>
+        tasks.Count(t => t.IsComplete);
+
+    private IEnumerable<TaskItem> VisibleTasks =>
+        filter switch
+        {
+            "active" => tasks.Where(t => !t.IsComplete),
+            "completed" => tasks.Where(t => t.IsComplete),
+            _ => tasks
+        };
+
+    private void AddTask()
+    {
+        string title = newTitle.Trim();
+        if (title.Length == 0 || title.Length > 100)
+        {
+            error = "Enter a task of 1 to 100 characters.";
+            return;
+        }
+
+        tasks.Add(new TaskItem { Title = title });
+        newTitle = "";
+        error = "";
+    }
+
+    private void RemoveTask(Guid id)
+    {
+        tasks.RemoveAll(t => t.Id == id);
+    }
+}

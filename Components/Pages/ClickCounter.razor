@@ -1,0 +1,29 @@
+﻿@page "/click-counter"
+@rendermode InteractiveServer
+
+<PageTitle>Click Counter</PageTitle>
+<h1>Click Counter</h1>
+<p>Current count: @count</p>
+<button class="btn btn-primary"
+        @onclick="Increment">
+    Add one
+</button>
+<button class="btn btn-secondary"
+        @onclick="Reset">
+    Reset
+</button>
+
+@code {
+    private int count;
+
+    private void Increment()
+    {
+        count++;
+    }
+
+    private void Reset()
+    {
+        count = 0;
+    }
+}
+
